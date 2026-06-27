@@ -169,6 +169,49 @@ a { text-decoration: none; color: inherit; }
 .topbar-chip .muted { font-size: 12.5px; font-weight: 600; color: #9aa3b2; }
 .topbar-chip svg { opacity: .5; }
 
+.comp-chip { position: relative; cursor: pointer; user-select: none; }
+.comp-chip:hover { border-color: rgba(245,165,36,0.35); }
+
+.comp-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 240px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: #12161e;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+  z-index: 30;
+}
+.comp-chip.open .comp-dropdown { display: block; }
+
+.comp-dropdown-group {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4d5563;
+  padding: 8px 10px 4px;
+}
+.comp-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #cfd6e0;
+  cursor: pointer;
+}
+.comp-dropdown-item:hover { background: #1a212c; }
+.comp-dropdown-item.active { background: rgba(245,165,36,0.1); color: #f5a524; }
+.comp-dropdown-item .region { margin-left: auto; font-size: 10.5px; color: #5d6675; font-weight: 600; }
+
 .topbar-search {
   margin-left: auto;
   display: flex;
