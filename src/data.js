@@ -1,6 +1,24 @@
 export const A = '#f5a524', G = '#19c37d', R = '#f6465d', B = '#5b8def', GR = '#3a424f';
 
+// Competitions span domestic leagues, domestic/continental cups, and
+// international tournaments. `id` is the stable key fixtures and the
+// dashboard selector filter on; `kind` drives how they're grouped in the UI.
+export const competitions = [
+  { id: 'PL', name: 'Premier League', region: 'England', kind: 'league' },
+  { id: 'LL', name: 'La Liga', region: 'Spain', kind: 'league' },
+  { id: 'SA', name: 'Serie A', region: 'Italy', kind: 'league' },
+  { id: 'BL', name: 'Bundesliga', region: 'Germany', kind: 'league' },
+  { id: 'L1', name: 'Ligue 1', region: 'France', kind: 'league' },
+  { id: 'UCL', name: 'UEFA Champions League', region: 'Europe', kind: 'cup' },
+  { id: 'FAC', name: 'FA Cup', region: 'England', kind: 'cup' },
+  { id: 'CDR', name: 'Copa del Rey', region: 'Spain', kind: 'cup' },
+  { id: 'WC', name: 'FIFA World Cup', region: 'International', kind: 'international' },
+  { id: 'EURO', name: 'UEFA European Championship', region: 'International', kind: 'international' },
+  { id: 'COPA', name: 'Copa América', region: 'International', kind: 'international' },
+];
+
 export const teams = {
+  // Premier League
   ARS: { name: 'Arsenal', short: 'ARS', c: '#e02d3c' },
   TOT: { name: 'Tottenham', short: 'TOT', c: '#2f4a96' },
   MCI: { name: 'Man City', short: 'MCI', c: '#3b9ad6' },
@@ -13,15 +31,68 @@ export const teams = {
   MUN: { name: 'Man United', short: 'MUN', c: '#d33b34' },
   BOU: { name: 'Bournemouth', short: 'BOU', c: '#cc2230' },
   CRY: { name: 'Crystal Palace', short: 'CRY', c: '#2456a8' },
+  // La Liga
+  RMA: { name: 'Real Madrid', short: 'RMA', c: '#5b6470' },
+  FCB: { name: 'Barcelona', short: 'FCB', c: '#1d3a7a' },
+  ATM: { name: 'Atlético Madrid', short: 'ATM', c: '#c8312f' },
+  SEV: { name: 'Sevilla', short: 'SEV', c: '#d62027' },
+  // Serie A
+  JUV: { name: 'Juventus', short: 'JUV', c: '#1a1a1a' },
+  INT: { name: 'Inter Milan', short: 'INT', c: '#1c2e6b' },
+  MIL: { name: 'AC Milan', short: 'MIL', c: '#c8102e' },
+  NAP: { name: 'Napoli', short: 'NAP', c: '#1c5fae' },
+  // Bundesliga
+  BAY: { name: 'Bayern Munich', short: 'BAY', c: '#dc052d' },
+  BVB: { name: 'Dortmund', short: 'BVB', c: '#fde100' },
+  RBL: { name: 'RB Leipzig', short: 'RBL', c: '#e3000f' },
+  // Ligue 1
+  PSG: { name: 'Paris Saint-Germain', short: 'PSG', c: '#1c2c5b' },
+  OM: { name: 'Marseille', short: 'OM', c: '#3fa9f5' },
+  // National teams (internationals)
+  ENG: { name: 'England', short: 'ENG', c: '#ce1126' },
+  FRA: { name: 'France', short: 'FRA', c: '#274ba0' },
+  GER: { name: 'Germany', short: 'GER', c: '#1a1a1a' },
+  ESP: { name: 'Spain', short: 'ESP', c: '#c8102e' },
+  BRA: { name: 'Brazil', short: 'BRA', c: '#fadb00' },
+  ARG: { name: 'Argentina', short: 'ARG', c: '#75aadb' },
+  POR: { name: 'Portugal', short: 'POR', c: '#006600' },
+  NED: { name: 'Netherlands', short: 'NED', c: '#ff8200' },
 };
 
 export const base = [
-  { id: 'm1', time: '12:30', comp: 'Premier League', venue: 'Emirates Stadium', h: 'ARS', a: 'TOT', xgH: 1.9, xgA: 1.1, vi: 0 },
-  { id: 'm2', time: '15:00', comp: 'Premier League', venue: 'Etihad Stadium', h: 'MCI', a: 'LIV', xgH: 1.7, xgA: 1.45, vi: 2 },
-  { id: 'm3', time: '15:00', comp: 'Premier League', venue: "St James' Park", h: 'NEW', a: 'AVL', xgH: 1.6, xgA: 1.3, vi: 1 },
-  { id: 'm4', time: '15:00', comp: 'Premier League', venue: 'Amex Stadium', h: 'BHA', a: 'WHU', xgH: 1.75, xgA: 1.15, vi: 0 },
-  { id: 'm5', time: '17:30', comp: 'Premier League', venue: 'Stamford Bridge', h: 'CHE', a: 'MUN', xgH: 1.5, xgA: 1.3, vi: 1 },
-  { id: 'm6', time: '20:00', comp: 'Premier League', venue: 'Vitality Stadium', h: 'BOU', a: 'CRY', xgH: 1.35, xgA: 1.45, vi: 2 },
+  // Premier League
+  { id: 'm1', time: '12:30', comp: 'Premier League', compId: 'PL', venue: 'Emirates Stadium', h: 'ARS', a: 'TOT', xgH: 1.9, xgA: 1.1, vi: 0 },
+  { id: 'm2', time: '15:00', comp: 'Premier League', compId: 'PL', venue: 'Etihad Stadium', h: 'MCI', a: 'LIV', xgH: 1.7, xgA: 1.45, vi: 2 },
+  { id: 'm3', time: '15:00', comp: 'Premier League', compId: 'PL', venue: "St James' Park", h: 'NEW', a: 'AVL', xgH: 1.6, xgA: 1.3, vi: 1 },
+  { id: 'm4', time: '15:00', comp: 'Premier League', compId: 'PL', venue: 'Amex Stadium', h: 'BHA', a: 'WHU', xgH: 1.75, xgA: 1.15, vi: 0 },
+  { id: 'm5', time: '17:30', comp: 'Premier League', compId: 'PL', venue: 'Stamford Bridge', h: 'CHE', a: 'MUN', xgH: 1.5, xgA: 1.3, vi: 1 },
+  { id: 'm6', time: '20:00', comp: 'Premier League', compId: 'PL', venue: 'Vitality Stadium', h: 'BOU', a: 'CRY', xgH: 1.35, xgA: 1.45, vi: 2 },
+  // La Liga
+  { id: 'm7', time: '21:00', comp: 'La Liga', compId: 'LL', venue: 'Santiago Bernabéu', h: 'RMA', a: 'FCB', xgH: 1.85, xgA: 1.65, vi: 0 },
+  { id: 'm8', time: '19:00', comp: 'La Liga', compId: 'LL', venue: 'Metropolitano', h: 'ATM', a: 'SEV', xgH: 1.7, xgA: 0.95, vi: 0 },
+  // Serie A
+  { id: 'm9', time: '20:45', comp: 'Serie A', compId: 'SA', venue: 'San Siro', h: 'INT', a: 'MIL', xgH: 1.6, xgA: 1.3, vi: 0 },
+  { id: 'm10', time: '18:00', comp: 'Serie A', compId: 'SA', venue: 'Allianz Stadium', h: 'JUV', a: 'NAP', xgH: 1.45, xgA: 1.5, vi: 2 },
+  // Bundesliga
+  { id: 'm11', time: '18:30', comp: 'Bundesliga', compId: 'BL', venue: 'Allianz Arena', h: 'BAY', a: 'BVB', xgH: 2.1, xgA: 1.2, vi: 0 },
+  { id: 'm12', time: '15:30', comp: 'Bundesliga', compId: 'BL', venue: 'Red Bull Arena', h: 'RBL', a: 'BAY', xgH: 1.3, xgA: 1.95, vi: 2 },
+  // Ligue 1
+  { id: 'm13', time: '21:00', comp: 'Ligue 1', compId: 'L1', venue: 'Parc des Princes', h: 'PSG', a: 'OM', xgH: 2.0, xgA: 1.0, vi: 0 },
+  // UEFA Champions League
+  { id: 'm14', time: '21:00', comp: 'Champions League', compId: 'UCL', venue: 'Santiago Bernabéu', h: 'RMA', a: 'BAY', xgH: 1.7, xgA: 1.55, vi: 0 },
+  { id: 'm15', time: '21:00', comp: 'Champions League', compId: 'UCL', venue: 'Emirates Stadium', h: 'ARS', a: 'PSG', xgH: 1.55, xgA: 1.5, vi: 1 },
+  // FA Cup
+  { id: 'm16', time: '16:30', comp: 'FA Cup', compId: 'FAC', venue: 'Old Trafford', h: 'MUN', a: 'CHE', xgH: 1.4, xgA: 1.35, vi: 1 },
+  // Copa del Rey
+  { id: 'm17', time: '20:00', comp: 'Copa del Rey', compId: 'CDR', venue: 'Camp Nou', h: 'FCB', a: 'ATM', xgH: 1.65, xgA: 1.4, vi: 0 },
+  // FIFA World Cup
+  { id: 'm18', time: '16:00', comp: 'World Cup', compId: 'WC', venue: 'Maracanã', h: 'BRA', a: 'ARG', xgH: 1.6, xgA: 1.55, vi: 1 },
+  { id: 'm19', time: '20:00', comp: 'World Cup', compId: 'WC', venue: 'Wembley Stadium', h: 'ENG', a: 'FRA', xgH: 1.45, xgA: 1.5, vi: 2 },
+  // UEFA European Championship
+  { id: 'm20', time: '18:00', comp: 'European Championship', compId: 'EURO', venue: 'Allianz Arena', h: 'GER', a: 'ESP', xgH: 1.5, xgA: 1.6, vi: 2 },
+  { id: 'm21', time: '21:00', comp: 'European Championship', compId: 'EURO', venue: 'Estádio da Luz', h: 'POR', a: 'NED', xgH: 1.55, xgA: 1.45, vi: 0 },
+  // Copa América
+  { id: 'm22', time: '19:00', comp: 'Copa América', compId: 'COPA', venue: 'Estadio Monumental', h: 'ARG', a: 'BRA', xgH: 1.7, xgA: 1.5, vi: 0 },
 ];
 
 export const formMap = {

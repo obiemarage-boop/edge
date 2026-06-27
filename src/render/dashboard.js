@@ -2,19 +2,21 @@ import { A, G, B, GR, base, teams, compute, market1x2, hSeries, aSeries, toPts }
 import { esc, monoBadge } from '../shared.js';
 import { pathFor } from '../router.js';
 
-function buildMatches() {
-  return base.map(m => {
+function buildMatches(compId) {
+  const fixtures = compId && compId !== 'ALL' ? base.filter(m => m.compId === compId) : base;
+  return fixtures.map(m => {
     const h = teams[m.h], a = teams[m.a], c = compute(m), mk = market1x2(c, m.vi);
     const vName = ['Home', 'Draw', 'Away'][m.vi];
     return { m, h, a, c, mk, vName };
   });
 }
 
-export function renderDashboard(lastMatchId) {
-  const matches = buildMatches();
-  const avgConf = Math.round(matches.reduce((s, x) => s + x.c.conf, 0) / matches.length);
+export function renderDashboard(lastMatchId, compId = 'ALL') {
+  const matches = buildMatches(compId);
+  const fixtureCount = matches.length;
+  const avgConf = fixtureCount ? Math.round(matches.reduce((s, x) => s + x.c.conf, 0) / fixtureCount) : 0;
   const valueRows = matches.filter(x => x.mk.edge[x.m.vi] >= 3);
-  const avgGoals = (base.reduce((s, m) => s + m.xgH + m.xgA, 0) / base.length).toFixed(1);
+  const avgGoals = fixtureCount ? (matches.reduce((s, x) => s + x.m.xgH + x.m.xgA, 0) / fixtureCount).toFixed(1) : '0.0';
 
   const kpis = [
     { label: 'Avg model confidence', value: avgConf + '%', delta: '+3.1', deltaColor: G, sub: 'ensemble agreement' },
@@ -84,7 +86,7 @@ export function renderDashboard(lastMatchId) {
         </div>
       </div>
     </a>`;
-  }).join('');
+  }).join('') || `<div class="card" style="text-align:center;color:#5d6675;font-size:13px;padding:40px 20px">No fixtures modelled for this competition yet.</div>`;
 
   const valuePicksHtml = valuePicks.map(p => `
     <div style="display:flex;align-items:center;gap:11px">
@@ -105,7 +107,7 @@ export function renderDashboard(lastMatchId) {
   <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:14px">
     <div>
       <div style="font-size:25px;font-weight:800;letter-spacing:-0.02em">Today's Matches</div>
-      <div style="font-size:13px;color:#8b93a1;margin-top:4px">${today} · 6 fixtures modelled · ensemble confidence weighted</div>
+      <div style="font-size:13px;color:#8b93a1;margin-top:4px">${today} · ${fixtureCount} fixture${fixtureCount === 1 ? '' : 's'} modelled · ensemble confidence weighted</div>
     </div>
     <div style="display:flex;gap:10px">
       <div class="btn-ghost">Export report</div>
