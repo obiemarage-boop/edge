@@ -2,19 +2,22 @@ import { A, G, B, GR, base, teams, compute, market1x2, hSeries, aSeries, toPts }
 import { esc, monoBadge } from '../shared.js';
 import { pathFor } from '../router.js';
 
-function buildMatches() {
-  return base.map(m => {
+const COMP_LABEL = { PL: 'Premier League', LL: 'La Liga', SA: 'Serie A', BL: 'Bundesliga', L1: 'Ligue 1', UCL: 'Champions League' };
+function compLabel(c) { return COMP_LABEL[c] || c; }
+
+function buildMatches(fixtures) {
+  return fixtures.map(m => {
     const h = teams[m.h], a = teams[m.a], c = compute(m), mk = market1x2(c, m.vi);
     const vName = ['Home', 'Draw', 'Away'][m.vi];
     return { m, h, a, c, mk, vName };
   });
 }
 
-export function renderDashboard(lastMatchId) {
-  const matches = buildMatches();
+export function renderDashboard(lastMatchId, fixtures = base, isLive = false) {
+  const matches = buildMatches(fixtures);
   const avgConf = Math.round(matches.reduce((s, x) => s + x.c.conf, 0) / matches.length);
   const valueRows = matches.filter(x => x.mk.edge[x.m.vi] >= 3);
-  const avgGoals = (base.reduce((s, m) => s + m.xgH + m.xgA, 0) / base.length).toFixed(1);
+  const avgGoals = (fixtures.reduce((s, m) => s + m.xgH + m.xgA, 0) / fixtures.length).toFixed(1);
 
   const kpis = [
     { label: 'Avg model confidence', value: avgConf + '%', delta: '+3.1', deltaColor: G, sub: 'ensemble agreement' },
@@ -50,11 +53,18 @@ export function renderDashboard(lastMatchId) {
       </div>`).join('');
     const isValue = mk.edge[m.vi] >= 3;
     const valueText = `${vName} ${mk.odds[m.vi]} (+${mk.edge[m.vi]}%)`;
+    const inPlay = m.live && (m.status === 'IN_PLAY' || m.status === 'PAUSED');
+    const finished = m.live && m.status === 'FINISHED';
     return `
     <a class="match-card" href="${pathFor('match', { matchId: m.id })}">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-        <span style="font-size:11.5px;font-weight:700;color:#f5a524;font-family:'JetBrains Mono',monospace">${m.time}</span>
-        <span style="font-size:11px;color:#5d6675">${m.comp}</span>
+        ${inPlay
+          ? `<span style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#f6465d"><span style="width:6px;height:6px;border-radius:50%;background:#f6465d;animation:pulse 1.4s infinite"></span>LIVE</span>
+             <span style="font-size:13px;font-weight:800;font-family:'JetBrains Mono',monospace">${m.scoreHome ?? 0}-${m.scoreAway ?? 0}</span>`
+          : finished
+            ? `<span style="font-size:11px;font-weight:700;color:#5d6675">FT</span><span style="font-size:13px;font-weight:800;font-family:'JetBrains Mono',monospace">${m.scoreHome ?? 0}-${m.scoreAway ?? 0}</span>`
+            : `<span style="font-size:11.5px;font-weight:700;color:#f5a524;font-family:'JetBrains Mono',monospace">${m.time}</span>`}
+        <span style="font-size:11px;color:#5d6675">${compLabel(m.comp)}</span>
         ${isValue ? `<span style="margin-left:auto;display:flex;align-items:center;gap:6px;background:rgba(25,195,125,0.13);color:#19c37d;font-size:11px;font-weight:800;padding:4px 9px;border-radius:7px">VALUE · ${esc(valueText)}</span>` : ''}
       </div>
       <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-bottom:16px">
@@ -105,7 +115,7 @@ export function renderDashboard(lastMatchId) {
   <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:14px">
     <div>
       <div style="font-size:25px;font-weight:800;letter-spacing:-0.02em">Today's Matches</div>
-      <div style="font-size:13px;color:#8b93a1;margin-top:4px">${today} · 6 fixtures modelled · ensemble confidence weighted</div>
+      <div style="font-size:13px;color:#8b93a1;margin-top:4px">${today} · ${fixtures.length} fixture${fixtures.length === 1 ? '' : 's'} ${isLive ? 'live' : 'modelled'} · ${isLive ? 'football-data.org' : 'ensemble confidence weighted'}</div>
     </div>
     <div style="display:flex;gap:10px">
       <div class="btn-ghost">Export report</div>

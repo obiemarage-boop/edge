@@ -97,6 +97,34 @@ export function market1x2(c, vi) {
   return { odds, implied: impM.map(x => Math.round(x)), edge };
 }
 
+// Converts normalized fixtures from the /api/fixtures function (real team
+// names/TLAs from football-data.org) into this app's fixture shape. Real
+// xG isn't available on the free tier, so live fixtures get a neutral
+// placeholder xG and rely on score/status instead of model predictions.
+// Fixtures whose teams aren't in the local `teams` dict (no color/short
+// code on file) are dropped rather than rendered with broken styling.
+export function normalizeLiveFixtures(liveFixtures) {
+  if (!Array.isArray(liveFixtures)) return [];
+  return liveFixtures
+    .filter(f => teams[f.home?.code] && teams[f.away?.code])
+    .map(f => ({
+      id: f.id,
+      time: new Date(f.utcDate).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      comp: f.compId,
+      compId: f.compId,
+      venue: f.venue || '',
+      h: f.home.code,
+      a: f.away.code,
+      xgH: 1.4,
+      xgA: 1.2,
+      vi: 0,
+      live: true,
+      status: f.status,
+      scoreHome: f.scoreHome,
+      scoreAway: f.scoreAway,
+    }));
+}
+
 export function edgeColor(e) { return e >= 3 ? G : e <= -3 ? R : '#8b93a1'; }
 export function edgeText(e) { return (e > 0 ? '+' : '') + e + '%'; }
 

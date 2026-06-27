@@ -1,9 +1,10 @@
 import './style.css';
 import { initRouter, onRouteChange, pathFor } from './router.js';
-import { base } from './data.js';
+import { base, normalizeLiveFixtures } from './data.js';
 import { renderDashboard } from './render/dashboard.js';
 import { renderMatch } from './render/match.js';
 import { renderTeam } from './render/team.js';
+import { pollLiveFixtures } from './liveData.js';
 
 const screens = {
   dashboard: document.getElementById('screen-dashboard'),
@@ -21,6 +22,8 @@ const navLinks = {
 // whatever the visitor was last looking at, not always the default.
 let lastMatchId = base[0].id;
 let lastTeam = 'ars';
+let liveFixtures = null;
+let currentRoute = { screen: 'dashboard' };
 
 function setActiveMarker(btn, active) {
   const marker = btn.querySelector('.active-marker');
@@ -37,6 +40,7 @@ function renderSidebar(route) {
 }
 
 function render(route) {
+  currentRoute = route;
   if (route.screen === 'match') lastMatchId = route.matchId;
   if (route.screen === 'team') lastTeam = route.team.toLowerCase();
 
@@ -44,7 +48,10 @@ function render(route) {
     el.style.display = name === route.screen ? 'block' : 'none';
   });
 
-  if (route.screen === 'dashboard') screens.dashboard.innerHTML = renderDashboard(lastMatchId);
+  if (route.screen === 'dashboard') {
+    const isLive = Array.isArray(liveFixtures) && liveFixtures.length > 0;
+    screens.dashboard.innerHTML = renderDashboard(lastMatchId, isLive ? liveFixtures : base, isLive);
+  }
   if (route.screen === 'match') screens.match.innerHTML = renderMatch(route.matchId);
   if (route.screen === 'team') screens.team.innerHTML = renderTeam(route.team);
 
@@ -54,3 +61,11 @@ function render(route) {
 
 onRouteChange(render);
 initRouter();
+
+// Poll for live fixtures and re-render the dashboard in place when it's the
+// active screen. Falls back to the static sample fixtures whenever the live
+// feed is unavailable (no API key configured, network error, etc).
+pollLiveFixtures(raw => {
+  liveFixtures = normalizeLiveFixtures(raw);
+  if (currentRoute.screen === 'dashboard') render(currentRoute);
+});
